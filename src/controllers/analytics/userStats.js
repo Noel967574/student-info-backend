@@ -1,26 +1,48 @@
 import User from "../../models/users/user.js";
-import Announcement from "../../models/Announcement.js";
+import Announcement from "../../models/announcement.js";
 import Event from "../../models/Event.js";
 
-const getUserStats = async (req, res) => {
+export const getUserStats = async (req, res) => {
   try {
-    const totalUsers = await User.countDocuments();
-    const totalAnnouncements = await Announcement.countDocuments();
-    const totalEvents = await Event.countDocuments();
+    // Count users (students and admins)
+    const totalStudents = await User.countDocuments({ role: "regular" });
+    const totalAdmins = await User.countDocuments({ role: "admin" });
 
-    // Example: activity = announcements + events (adjust if needed)
-    const totalActivity = totalAnnouncements + totalEvents;
+    // --- Optimized Announcement Counting ---
+    // Use countDocuments() for total and visibility-specific counts
+    const totalAnnouncements = await Announcement.countDocuments({});
+    const publicAnnouncements = await Announcement.countDocuments({ visibility: "public" });
+    
+    // Calculate private count by subtraction (faster than another database query)
+    const privateAnnouncements = totalAnnouncements - publicAnnouncements;
 
-    res.json({
-      students: totalUsers,          // feeds "Total Students" card
-      announcements: totalAnnouncements,
-      events: totalEvents,
+    // --- Optimized Event Counting ---
+    const totalEvents = await Event.countDocuments({});
+    const publicEvents = await Event.countDocuments({ visibility: "public" });
+    
+    // Calculate private count by subtraction
+    const privateEvents = totalEvents - publicEvents;
+
+    // total activity = students + announcements + events
+    const totalActivity = totalStudents + totalAnnouncements + totalEvents;
+
+    res.status(200).json({
+      students: totalStudents,
+      admins: totalAdmins,
+      announcements: {
+        total: totalAnnouncements,
+        public: publicAnnouncements,
+        private: privateAnnouncements,
+      },
+      events: {
+        total: totalEvents,
+        public: publicEvents,
+        private: privateEvents,
+      },
       activity: totalActivity,
     });
-  } catch (err) {
-    console.error("Error fetching stats:", err);
-    res.status(500).json({ message: "Failed to fetch stats" });
+  } catch (error) {
+    console.error("Error fetching stats:", error);
+    res.status(500).json({ message: "Failed to fetch stats", error });
   }
 };
-
-export { getUserStats };

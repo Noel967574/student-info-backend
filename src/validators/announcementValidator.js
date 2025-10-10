@@ -13,5 +13,3 @@ export const updateAnnouncementSchema = Joi.object({
   visibility: Joi.string().valid("public", "private"),
   expiresAt: Joi.date(),
 }).min(1);
-
-

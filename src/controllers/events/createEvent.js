@@ -1,5 +1,6 @@
 import httpStatus from "http-status";
 import Event from "../../models/Event.js";
+import Activity from "../../models/Activity.js";
 import { createEventSchema } from "../../validators/eventValidator.js";
 
 export async function createEvent(req, res) {
@@ -14,10 +15,7 @@ export async function createEvent(req, res) {
 
     const { title, description, type, startDate, endDate, location } = req.body;
 
-    // Default endDate = startDate if not provided
     const eventEndDate = endDate || startDate;
-
-    // Auto-archive if event is already expired
     const now = new Date();
     const isExpired = new Date(eventEndDate) < now;
 
@@ -29,22 +27,26 @@ export async function createEvent(req, res) {
       endDate: eventEndDate,
       location,
       author: req.user._id,
-      archived: isExpired, // archive immediately if expired
+      archived: isExpired,
     });
 
-    return res
-      .status(httpStatus.CREATED)
-      .json({
-        status: "Success",
-        event,
-        message: isExpired ? "Event created and auto-archived (expired)" : "Event created",
-      });
+    // ✅ Log admin activity
+    await Activity.create({
+      user: req.user._id,
+      message: `Created a new event: ${title}`,
+    });
+
+    return res.status(httpStatus.CREATED).json({
+      status: "Success",
+      message: isExpired
+        ? "Event created and auto-archived (already expired)"
+        : "Event created successfully",
+      event,
+    });
   } catch (err) {
+    console.error("Error creating event:", err);
     return res
       .status(httpStatus.INTERNAL_SERVER_ERROR)
       .json({ status: "Error", message: err.message });
   }
 }
-
-
-

@@ -6,28 +6,44 @@ const eventSchema = new mongoose.Schema(
     description: { type: String, required: true },
     type: {
       type: String,
-      enum: ["exam", "meeting", "holiday", "workshop", "seminar", "lecture", "other"],
+      enum: [
+        "exam",
+        "meeting",
+        "holiday",
+        "workshop",
+        "seminar",
+        "lecture",
+        "other",
+      ],
       required: true,
     },
     startDate: { type: Date, required: true },
     endDate: { type: Date, required: true },
     location: { type: String },
-
     recurrence: {
       type: String,
       enum: ["none", "daily", "weekly", "monthly"],
       default: "none",
     },
-    visibility: { type: String, enum: ["public", "private"], default: "public" },
+    visibility: {
+      type: String,
+      enum: ["public", "private"],
+      default: "public",
+    },
     reminderPolicy: { type: String, default: "30 minutes before" },
-
     archived: { type: Boolean, default: false },
-    author: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    author: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
   },
   { timestamps: true }
 );
 
-export default mongoose.model("Event", eventSchema);
+// ✅ Prevent OverwriteModelError
+const Event =
+  mongoose.models.Event || mongoose.model("Event", eventSchema);
 
-
+export default Event;
 

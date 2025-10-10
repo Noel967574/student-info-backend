@@ -1,5 +1,5 @@
 import httpStatus from "http-status";
-import Announcement from "../../models/Announcement.js";
+import Announcement from "../../models/announcement.js";
 
 // 📌 Get ALL announcements (admin or staff)
 export async function getAnnouncements(req, res) {

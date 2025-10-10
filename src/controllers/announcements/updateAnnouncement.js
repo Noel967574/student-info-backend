@@ -1,4 +1,4 @@
-import Announcement from "../../models/Announcement.js";
+import Announcement from "../../models/announcement.js";
 import { updateAnnouncementSchema } from "../../validators/announcementValidator.js";
 
 export async function updateAnnouncement(req, res) {
